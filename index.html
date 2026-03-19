@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>AgriVision AR - Smart Farming Agripreneur</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- A-Frame untuk AR -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    
+    <!-- A-Frame AR.js -->
+    <script src="https://cdn.jsdelivr.net/npm/ar.js@2.2.2/aframe/build/aframe-ar.js"></script>
+    
+    <style>
+        :root {
+            --primary-green: #2e7d32;
+            --light-green: #81c784;
+            --dark-green: #1b5e20;
+            --earth-brown: #8b6e4b;
+            --sun-yellow: #ffd54f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        /* Navbar */
+        .navbar-agrivision {
+            background: linear-gradient(90deg, var(--dark-green) 0%, var(--primary-green) 100%);
+            padding: 1rem 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white !important;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .brand-highlight {
+            color: var(--sun-yellow);
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            margin-bottom: 50px;
+        }
+        
+        /* AR Container */
+        #ar-container {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            border: 3px solid var(--primary-green);
+        }
+        
+        /* Plant Condition Cards */
+        .condition-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid var(--primary-green);
+        }
+        
+        .condition-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .condition-icon {
+            font-size: 2.5rem;
+            color: var(--primary-green);
+            margin-bottom: 10px;
+        }
+        
+        .condition-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--dark-green);
+        }
+        
+        .condition-label {
+            font-size: 1rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .status-good {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .status-warning {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .status-critical {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+        
+        /* AR Marker Styles */
+        .marker-guide {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .marker-img {
+            max-width: 200px;
+            height: auto;
+            margin: 15px auto;
+            border: 3px dashed var(--primary-green);
+            padding: 10px;
+            border-radius: 15px;
+        }
+        
+        /* Plant Analysis Button */
+        .analyze-btn {
+            background: linear-gradient(45deg, var(--primary-green), var(--light-green));
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.4);
+            transition: all 0.3s;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .analyze-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.6);
+        }
+        
+        /* Plant Catalog */
+        .plant-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .plant-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .plant-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .plant-info {
+            padding: 20px;
+        }
+        
+        .plant-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--dark-green);
+            margin-bottom: 5px;
+        }
+        
+        .plant-scientific {
+            font-style: italic;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        /* Progress Bar */
+        .health-progress {
+            height: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        .progress-bar-green {
+            background: linear-gradient(90deg, var(--light-green), var(--primary-green));
+        }
+        
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, var(--dark-green), #0a3b0e);
+            color: white;
+            padding: 50px 0 20px;
+            margin-top: 50px;
+        }
+        
+        /* Dashboard */
+        .dashboard-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            height: 100%;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 200px;
+            width: 100%;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 50px 0;
+            }
+            
+            #ar-container {
+                height: 50vh;
+            }
+            
+            .condition-value {
+                font-size: 1.4rem;
+            }
+        }
+        
+        /* Loading Spinner */
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .spinner-active {
+            display: flex;
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loading Spinner -->
+<div class="spinner-overlay" id="loadingSpinner">
+    <div class="text-center">
+        <div class="spinner-border text-success" style="width: 4rem; height: 4rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <h4 class="mt-3 text-success">Memindai Tanaman...</h4>
+    </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-agrivision sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-leaf"></i> Agri<span class="brand-highlight">Vision</span> AR
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#home"><i class="fas fa-home"></i> Beranda</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#ar"><i class="fas fa-vr-cardboard"></i> AR Scan</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#catalog"><i class="fas fa-seedling"></i> Katalog Tanaman</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="#rekomendasi"><i class="fas fa-tasks"></i> Rekomendasi</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-3 fw-bold mb-4">Smart Farming Agripreneur</h1>
+        <p class="lead mb-4">Analisis kondisi tanaman secara real-time dengan teknologi Augmented Reality</p>
+        <a href="#ar" class="btn btn-warning btn-lg px-5 py-3 fw-bold">
+            <i class="fas fa-camera me-2"></i>Mulai Scan AR
+        </a>
+    </div>
+</section>
+
+<!-- Main Content -->
+<div class="container">
+    <!-- AR Section -->
+    <section id="ar" class="mb-5">
+        <h2 class="text-center mb-4" style="color: var(--dark-green);">
+            <i class="fas fa-vr-cardboard me-2"></i>AR Plant Scanner
+        </h2>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <div id="ar-container">
+                    <!-- A-Frame Scene -->
+                    <a-scene embedded arjs='sourceType: webcam; debugUIEnabled: false; detectionMode: mono; matrixCodeType: 3x3;'>
+                        <a-marker preset='hiro'>
+                            <!-- Plant Model (3D) -->
+                            <a-entity position="0 0 0">
+                                <!-- Stem -->
+                                <a-cylinder color="#8B4513" height="1.5" radius="0.1" position="0 0.75 0"></a-cylinder>
+                                
+                                <!-- Leaves -->
+                                <a-sphere color="#2e7d32" radius="0.4" position="0.4 1.3 0.2"></a-sphere>
+                                <a-sphere color="#2e7d32" radius="0.35" position="-0.3 1.4 -0.2"></a-sphere>
+                                <a-sphere color="#2e7d32" radius="0.45" position="0.2 1.6 0.3"></a-sphere>
+                                <a-sphere color="#2e7d32" radius="0.3" position="-0.2 1.2 -0.4"></a-sphere>
+                                
+                                <!-- Flowers/Fruits -->
+                                <a-sphere color="#ffd54f" radius="0.15" position="0.3 1.8 0.2"></a-sphere>
+                                <a-sphere color="#ffd54f" radius="0.15" position="-0.2 1.7 -0.1"></a-sphere>
+                                
+                                <!-- Health Indicator (AR Overlay) -->
+                                <a-entity position="0 2.2 0">
+                                    <a-text value="Tanaman Sehat" color="#2e7d32" width="2" align="center"></a-text>
+                                </a-entity>
+                                
+                                <!-- Condition Data -->
+                                <a-entity position="0 -0.5 0">
+                                    <a-text value="Suhu: 25°C | pH: 6.8" color="#ffffff" width="3" align="center"></a-text>
+                                </a-entity>
+                            </a-entity>
+                        </a-marker>
+                        
+                        <a-marker preset='kanji'>
+                            <!-- Alternative plant model for kanji marker -->
+                            <a-entity position="0 0 0">
+                                <a-cylinder color="#8B4513" height="1.2" radius="0.15" position="0 0.6 0"></a-cylinder>
+                                <a-torus color="#2e7d32" radius="0.5" radius-tubular="0.1" position="0 0.9 0" rotation="90 0 0"></a-torus>
+                                <a-torus color="#81c784" radius="0.4" radius-tubular="0.08" position="0 1.2 0" rotation="90 0 0"></a-torus>
+                                <a-sphere color="#ffd54f" radius="0.2" position="0.3 1.5 0.2"></a-sphere>
+                            </a-entity>
+                        </a-marker>
+                        
+                        <a-entity camera></a-entity>
+                    </a-scene>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <p class="text-muted">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Arahkan kamera ke marker HIRO atau KANJI untuk melihat model 3D tanaman
+                    </p>
+                    <button class="analyze-btn" onclick="analyzePlant()">
+                        <i class="fas fa-microscope me-2"></i>Analisis Kondisi Tanaman Sekarang
+                    </button>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="marker-guide">
+                    <h4 class="mb-3">Panduan Marker</h4>
+                    <img src="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" alt="HIRO Marker" class="marker-img">
+                    <p class="mb-2"><strong>Marker HIRO</strong></p>
+                    <p class="text-muted small">Gunakan marker ini untuk melihat tanaman tomat</p>
+                    
+                    <img src="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/kanji.png" alt="KANJI Marker" class="marker-img mt-3">
+                    <p class="mb-2"><strong>Marker KANJI</strong></p>
+                    <p class="text-muted small">Gunakan marker ini untuk melihat tanaman cabai</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Plant Condition Dashboard -->
+    <section id="dashboard" class="mb-5">
+        <h2 class="text-center mb-4" style="color: var(--dark-green);">
+            <i class="fas fa-chart-pie me-2"></i>Kondisi Tanaman Real-time
+        </h2>
+        
+        <div class="row">
+            <div class="col-md-3">
+                <div class="condition-card text-center">
+                    <div class="condition-icon">
+                        <i class="fas fa-temperature-high"></i>
+                    </div>
+                    <div class="condition-value" id="suhuValue">25.5°C</div>
+                    <div class="condition-label">Suhu Udara</div>
+                    <span class="status-badge status-good" id="suhuStatus">Optimal</span>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="condition-card text-center">
+                    <div class="condition-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="condition-value" id="kelembabanValue">75%</div>
+                    <div class="condition-label">Kelembaban</div>
+                    <span class="status-badge status-good" id="kelembabanStatus">Normal</span>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="condition-card text-center">
+                    <div class="condition-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div class="condition-value" id="phTanahValue">6.8</div>
+                    <div class="condition-label">pH Tanah</div>
+                    <span class="status-badge status-good" id="phStatus">Ideal</span>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="condition-card text-center">
+                    <div class="condition-icon">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <div class="condition-value" id="cahayaValue">4500</div>
+                    <div class="condition-label">Intensitas Cahaya (lux)</div>
+                    <span class="status-badge status-good" id="cahayaStatus">Cukup</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Additional Plant Health Metrics -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <div class="dashboard-card">
+                    <h4><i class="fas fa-heartbeat me-2" style="color: var(--primary-green);"></i>Kesehatan Tanaman</h4>
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Daun</span>
+                            <span>85%</span>
+                        </div>
+                        <div class="progress health-progress">
+                            <div class="progress-bar progress-bar-green" role="progressbar" style="width: 85%"></div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2 mt-3">
+                            <span>Batang</span>
+                            <span>92%</span>
+                        </div>
+                        <div class="progress health-progress">
+                            <div class="progress-bar progress-bar-green" role="progressbar" style="width: 92%"></div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2 mt-3">
+                            <span>Akar</span>
+                            <span>78%</span>
+                        </div>
+                        <div class="progress health-progress">
+                            <div class="progress-bar progress-bar-green" role="progressbar" style="width: 78%"></div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2 mt-3">
+                            <span>Buah/Bunga</span>
+                            <span>70%</span>
+                        </div>
+                        <div class="progress health-progress">
+                            <div class="progress-bar progress-bar-green" role="progressbar" style="width: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="dashboard-card">
+                    <h4><i class="fas fa-exclamation-triangle me-2" style="color: #f39c12;"></i>Peringatan & Rekomendasi</h4>
+                    <div class="mt-4" id="rekomendasiList">
+                        <div class="alert alert-success" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>Tanaman dalam kondisi sehat
+                        </div>
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-tint me-2"></i>Penyiraman berikutnya dalam 2 jam
+                        </div>
+                        <div class="alert alert-warning" role="alert">
+                            <i class="fas fa-bug me-2"></i>Lakukan pemeriksaan hama rutin
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Plant Catalog -->
+    <section id="catalog" class="mb-5">
+        <h2 class="text-center mb-4" style="color: var(--dark-green);">
+            <i class="fas fa-seedling me-2"></i>Katalog Tanaman
+        </h2>
+        
+        <div class="row">
+            <div class="col-md-4">
+                <div class="plant-card">
+                    <img src="https://images.unsplash.com/photo-1592841200221-a6898f307baa?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Tomat" class="plant-image">
+                    <div class="plant-info">
+                        <h3 class="plant-name">Tomat Cherry</h3>
+                        <p class="plant-scientific">Solanum lycopersicum var. cerasiforme</p>
+                        <p><i class="fas fa-thermometer-half me-2"></i>20-30°C</p>
+                        <p><i class="fas fa-tint me-2"></i>Kelembaban 60-80%</p>
+                        <p><i class="fas fa-flask me-2"></i>pH 6.0-6.8</p>
+                        <button class="btn btn-outline-success w-100 mt-2" onclick="scanPlant('tomat')">
+                            <i class="fas fa-vr-cardboard me-2"></i>Scan dengan AR
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="plant-card">
+                    <img src="https://images.unsplash.com/photo-1595173437716-1c0cfb9ac5ac?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Cabai" class="plant-image">
+                    <div class="plant-info">
+                        <h3 class="plant-name">Cabai Merah</h3>
+                        <p class="plant-scientific">Capsicum annuum</p>
+                        <p><i class="fas fa-thermometer-half me-2"></i>24-28°C</p>
+                        <p><i class="fas fa-tint me-2"></i>Kelembaban 70-85%</p>
+                        <p><i class="fas fa-flask me-2"></i>pH 5.5-6.8</p>
+                        <button class="btn btn-outline-success w-100 mt-2" onclick="scanPlant('cabai')">
+                            <i class="fas fa-vr-cardboard me-2"></i>Scan dengan AR
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="plant-card">
+                    <img src="https://images.unsplash.com/photo-1594282486552-05b4d80fbb9c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" alt="Selada" class="plant-image">
+                    <div class="plant-info">
+                        <h3 class="plant-name">Selada Hijau</h3>
+                        <p class="plant-scientific">Lactuca sativa</p>
+                        <p><i class="fas fa-thermometer-half me-2"></i>15-20°C</p>
+                        <p><i class="fas fa-tint me-2"></i>Kelembaban 70-90%</p>
+                        <p><i class="fas fa-flask me-2"></i>pH 6.0-7.0</p>
+                        <button class="btn btn-outline-success w-100 mt-2" onclick="scanPlant('selada')">
+                            <i class="fas fa-vr-cardboard me-2"></i>Scan dengan AR
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Recommendations -->
+    <section id="rekomendasi" class="mb-5">
+        <h2 class="text-center mb-4" style="color: var(--dark-green);">
+            <i class="fas fa-robot me-2"></i>Rekomendasi AI
+        </h2>
+        
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="dashboard-card">
+                    <div class="mb-4">
+                        <label for="plantType" class="form-label">Pilih Jenis Tanaman</label>
+                        <select class="form-select" id="plantType" onchange="getRecommendation()">
+                            <option value="tomat">Tomat Cherry</option>
+                            <option value="cabai">Cabai Merah</option>
+                            <option value="selada">Selada Hijau</option>
+                            <option value="terong">Terong Ungu</option>
+                            <option value="mentimun">Mentimun</option>
+                        </select>
+                    </div>
+                    
+                    <div id="aiRecommendation">
+                        <div class="alert alert-success">
+                            <h5><i class="fas fa-lightbulb me-2"></i>Rekomendasi untuk Tomat Cherry:</h5>
+                            <ul class="mt-3">
+                                <li>Penyiraman: 2 kali sehari (pagi dan sore)</li>
+                                <li>Pemupukan: NPK 16-16-16 setiap 2 minggu</li>
+                                <li>Pengendalian hama: Semprot dengan pestisida organik</li>
+                                <li>Pencahayaan: Pastikan mendapat sinar matahari langsung 6-8 jam/hari</li>
+                                <li>Panen: Buah siap panen setelah 60-70 hari</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <button class="analyze-btn mt-3" onclick="generateSchedule()">
+                        <i class="fas fa-calendar-alt me-2"></i>Generate Jadwal Tanam
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h4><i class="fas fa-leaf"></i> AgriVision AR</h4>
+                <p>Platform smart farming berbasis Augmented Reality untuk agripreneur masa depan.</p>
+                <div class="social-icons">
+                    <a href="#" class="text-white me-3"><i class="fab fa-facebook fa-2x"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-instagram fa-2x"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-twitter fa-2x"></i></a>
+                    <a href="#" class="text-white"><i class="fab fa-linkedin fa-2x"></i></a>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <h4>Tautan Cepat</h4>
+                <ul class="list-unstyled">
+                    <li><a href="#home" class="text-white">Beranda</a></li>
+                    <li><a href="#ar" class="text-white">AR Scanner</a></li>
+                    <li><a href="#dashboard" class="text-white">Dashboard</a></li>
+                    <li><a href="#catalog" class="text-white">Katalog Tanaman</a></li>
+                    <li><a href="#rekomendasi" class="text-white">Rekomendasi AI</a></li>
+                </ul>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <h4>Kontak Kami</h4>
+                <p><i class="fas fa-map-marker-alt me-2"></i>Jl. Smart Farming No. 1, Jakarta</p>
+                <p><i class="fas fa-phone me-2"></i>+62 123 4567 890</p>
+                <p><i class="fas fa-envelope me-2"></i>info@agrivision.id</p>
+            </div>
+        </div>
+        
+        <hr class="bg-light">
+        
+        <div class="text-center mt-4">
+            <p>&copy; 2024 AgriVision AR. All rights reserved. | Smart Farming untuk Agripreneur Masa Depan</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Simulasi data sensor real-time
+    function updateSensorData() {
+        // Generate random values for demo
+        let suhu = (20 + Math.random() * 10).toFixed(1);
+        let kelembaban = Math.floor(60 + Math.random() * 30);
+        let phTanah = (5.5 + Math.random() * 2).toFixed(1);
+        let cahaya = Math.floor(2000 + Math.random() * 5000);
+        
+        // Update DOM
+        document.getElementById('suhuValue').textContent = suhu + '°C';
+        document.getElementById('kelembabanValue').textContent = kelembaban + '%';
+        document.getElementById('phTanahValue').textContent = phTanah;
+        document.getElementById('cahayaValue').textContent = cahaya + ' lux';
+        
+        // Update status badges
+        updateStatusBadges(suhu, kelembaban, phTanah, cahaya);
+        
+        // Update rekomendasi based on conditions
+        updateRecommendations(suhu, kelembaban, phTanah, cahaya);
+    }
+    
+    function updateStatusBadges(suhu, kelembaban, phTanah, cahaya) {
+        // Suhu status
+        let suhuStatus = document.getElementById('suhuStatus');
+        if (suhu >= 20 && suhu <= 30) {
+            suhuStatus.textContent = 'Optimal';
+            suhuStatus.className = 'status-badge status-good';
+        } else if (suhu > 30) {
+            suhuStatus.textContent = 'Terlalu Panas';
+            suhuStatus.className = 'status-badge status-critical';
+        } else {
+            suhuStatus.textContent = 'Terlalu Dingin';
+            suhuStatus.className = 'status-badge status-warning';
+        }
+        
+        // Kelembaban status
+        let kelembabanStatus = document.getElementById('kelembabanStatus');
+        if (kelembaban >= 60 && kelembaban <= 80) {
+            kelembabanStatus.textContent = 'Normal';
+            kelembabanStatus.className = 'status-badge status-good';
+        } else if (kelembaban > 80) {
+            kelembabanStatus.textContent = 'Terlalu Lembab';
+            kelembabanStatus.className = 'status-badge status-critical';
+        } else {
+            kelembabanStatus.textContent = 'Terlalu Kering';
+            kelembabanStatus.className = 'status-badge status-warning';
+        }
+        
+        // pH status
+        let phStatus = document.getElementById('phStatus');
+        if (phTanah >= 6 && phTanah <= 7) {
+            phStatus.textContent = 'Ideal';
+            phStatus.className = 'status-badge status-good';
+        } else if (phTanah < 5.5) {
+            phStatus.textContent = 'Terlalu Asam';
+            phStatus.className = 'status-badge status-critical';
+        } else if (phTanah > 7.5) {
+            phStatus.textContent = 'Terlalu Basa';
+            phStatus.className = 'status-badge status-critical';
+        } else {
+            phStatus.textContent = 'Kurang Ideal';
+            phStatus.className = 'status-badge status-warning';
+        }
+    }
+    
+    function updateRecommendations(suhu, kelembaban, phTanah, cahaya) {
+        let rekomendasiHTML = '';
+        
+        if (suhu > 30) {
+            rekomendasiHTML += '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>Suhu terlalu tinggi! Berikan naungan dan tambah penyiraman.</div>';
+        }
+        
+        if (kelembaban < 60) {
+            rekomendasiHTML += '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>Kelembaban terlalu rendah! Lakukan penyemprotan air pada daun.</div>';
+        }
+        
+        if (phTanah < 5.5) {
+            rekomendasiHTML += '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>pH tanah terlalu asam! Tambahkan kapur pertanian.</div>';
+        } else if (phTanah > 7.5) {
+            rekomendasiHTML += '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>pH tanah terlalu basa! Tambahkan sulfur atau bahan organik.</div>';
+        }
+        
+        if (cahaya < 2000) {
+            rekomendasiHTML += '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>Intensitas cahaya kurang! Pindahkan tanaman ke area lebih terang.</div>';
+        }
+        
+        if (rekomendasiHTML === '') {
+            rekomendasiHTML = '<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>Semua kondisi optimal! Tanaman dalam keadaan sehat.</div>';
+        }
+        
+        document.getElementById('rekomendasiList').innerHTML = rekomendasiHTML;
+    }
+    
+    function analyzePlant() {
+        // Show loading spinner
+        document.getElementById('loadingSpinner').classList.add('spinner-active');
+        
+        // Simulate analysis process
+        setTimeout(function() {
+            document.getElementById('loadingSpinner').classList.remove('spinner-active');
+            
+            // Update with analyzed values (simulated)
+            let analyzedSuhu = (22 + Math.random() * 8).toFixed(1);
+            let analyzedKelembaban = Math.floor(65 + Math.random() * 20);
+            let analyzedPh = (6 + Math.random() * 1.5).toFixed(1);
+            let analyzedCahaya = Math.floor(3000 + Math.random() * 4000);
+            
+            document.getElementById('suhuValue').textContent = analyzedSuhu + '°C';
+            document.getElementById('kelembabanValue').textContent = analyzedKelembaban + '%';
+            document.getElementById('phTanahValue').textContent = analyzedPh;
+            document.getElementById('cahayaValue').textContent = analyzedCahaya + ' lux';
+            
+            updateStatusBadges(analyzedSuhu, analyzedKelembaban, analyzedPh, analyzedCahaya);
+            
+            // Show analysis complete alert
+            alert('Analisis selesai! Data kondisi tanaman telah diperbarui.');
+        }, 3000);
+    }
+    
+    function scanPlant(plantType) {
+        alert('Arahkan kamera ke marker untuk melihat model AR tanaman ' + plantType);
+        
+        // Scroll to AR section
+        document.getElementById('ar').scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function getRecommendation() {
+        let plantType = document.getElementById('plantType').value;
+        let recommendationHTML = '';
+        
+        switch(plantType) {
+            case 'tomat':
+                recommendationHTML = `
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-lightbulb me-2"></i>Rekomendasi untuk Tomat Cherry:</h5>
+                        <ul class="mt-3">
+                            <li>Penyiraman: 2 kali sehari (pagi dan sore)</li>
+                            <li>Pemupukan: NPK 16-16-16 setiap 2 minggu</li>
+                            <li>Pengendalian hama: Semprot dengan pestisida organik</li>
+                            <li>Pencahayaan: Pastikan mendapat sinar matahari langsung 6-8 jam/hari</li>
+                            <li>Panen: Buah siap panen setelah 60-70 hari</li>
+                        </ul>
+                    </div>
+                `;
+                break;
+            case 'cabai':
+                recommendationHTML = `
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-lightbulb me-2"></i>Rekomendasi untuk Cabai Merah:</h5>
+                        <ul class="mt-3">
+                            <li>Penyiraman: 2 kali sehari, jangan sampai tergenang</li>
+                            <li>Pemupukan: NPK 15-15-15 setiap 2 minggu</li>
+                            <li>Pengendalian hama: Waspada hama kutu daun dan ulat</li>
+                            <li>Pemangkasan: Pangkas tunas air untuk merangsang pembungaan</li>
+                            <li>Panen: Cabai siap panen setelah 75-85 hari</li>
+                        </ul>
+                    </div>
+                `;
+                break;
+            case 'selada':
+                recommendationHTML = `
+                    <div class="alert alert-success">
+                        <h5><i class="fas fa-lightbulb me-2"></i>Rekomendasi untuk Selada Hijau:</h5>
+                        <ul class="mt-3">
+                            <li>Penyiraman: 2-3 kali sehari, jaga kelembaban tanah</li>
+                            <li>Pemupukan: Pupuk nitrogen tinggi setiap minggu</li>
+                            <li>Perlindungan: Berikan naungan jika suhu terlalu tinggi</li>
+                            <li>Panen: Daun siap panen setelah 30-45 hari</li>
+                        </ul>
+                    </div>
+                `;
+                break;
+            default:
+                recommendationHTML = `
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-lightbulb me-2"></i>Pilih jenis tanaman untuk mendapatkan rekomendasi spesifik</h5>
+                    </div>
+                `;
+        }
+        
+        document.getElementById('aiRecommendation').innerHTML = recommendationHTML;
+    }
+    
+    function generateSchedule() {
+        let plantType = document.getElementById('plantType').value;
+        
+        let schedule = `
+            <div class="alert alert-info mt-3">
+                <h5><i class="fas fa-calendar-alt me-2"></i>Jadwal Tanam ${plantType}:</h5>
+                <p class="mt-2">Berdasarkan kondisi cuaca dan kalender tanam:</p>
+                <ul>
+                    <li>Waktu tanam terbaik: Minggu ke-2 bulan ini</li>
+                    <li>Persiapan lahan: 3 hari sebelum tanam</li>
+                    <li>Perkiraan panen: 60-80 hari setelah tanam</li>
+                    <li>Rekomendasi rotasi tanam: Tanam kacang-kacangan setelah panen</li>
+                </ul>
+            </div>
+        `;
+        
+        document.getElementById('aiRecommendation').innerHTML += schedule;
+    }
+    
+    // Initialize data updates
+    setInterval(updateSensorData, 5000);
+    
+    // Initial update
+    window.onload = function() {
+        updateSensorData();
+        
+        // Check if browser supports AR
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert('Browser Anda tidak mendukung akses kamera. Fitur AR mungkin tidak berfungsi dengan baik.');
+        }
+    };
+</script>
+
+<!-- Additional CSS for AR compatibility -->
+<style>
+    /* AR.js specific styles */
+    .arjs-loader {
+        height: 100%;
+        width: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    a-scene {
+        width: 100%;
+        height: 100%;
+    }
+    
+    /* Hide AR.js debug UI */
+    .rs-base {
+        display: none !important;
+    }
+</style>
+</body>
+</html>
